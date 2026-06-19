@@ -124,7 +124,13 @@
 ## Q6. What is the most technically impressive part of ShowSphere?
 
 **✅ Ideal Answer:**
-> "The seat-locking + Inngest pipeline. The combination of: (1) synchronous availability check, (2) immediate seat write to MongoDB occupiedSeats map, (3) async Inngest `step.sleepUntil` for 10-minute auto-release — all orchestrated within a single API call — is a real-world pattern used in ticketing systems, airline booking, and e-commerce flash sales."
+> "The most technically impressive part of ShowSphere is the seat reservation system. I implemented atomic seat locking using MongoDB conditional updates to prevent race conditions and double bookings during concurrent requests.
+
+Instead of first checking seat availability and then updating, I use a single atomic updateOne operation that only succeeds if all requested seats are not already occupied. This guarantees that when multiple users try to book the same seat simultaneously, only one request can reserve it.
+
+After the seats are atomically reserved, I create an unpaid booking and trigger an Inngest workflow. If the user does not complete payment within the configured timeout period, the workflow automatically releases the reserved seats back to inventory.
+
+This combines database-level concurrency control with asynchronous timeout-based seat recovery, which is a pattern commonly used in large-scale ticketing, airline reservation, and e-commerce systems."
 
 **🔴 Difficulty:** Medium
 
